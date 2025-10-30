@@ -1,0 +1,545 @@
+# Cline MCP Server Requirements Documentation
+
+## Overview
+This document outlines the complete requirements and specifications for building an MCP (Model Context Protocol) server that is fully compatible with Cline, an agentic AI coding assistant. Following these requirements ensures seamless integration and optimal performance.
+
+## Table of Contents
+1. [Core MCP Protocol Requirements](#core-mcp-protocol-requirements)
+2. [Cline-Specific Requirements](#cline-specific-requirements)
+3. [Server Implementation](#server-implementation)
+4. [Transport Layer](#transport-layer)
+5. [Message Handling](#message-handling)
+6. [Tool Implementation](#tool-implementation)
+7. [Resource Management](#resource-management)
+8. [Error Handling](#error-handling)
+9. [Configuration](#configuration)
+10. [Testing and Validation](#testing-and-validation)
+11. [Troubleshooting](#troubleshooting)
+
+## Core MCP Protocol Requirements
+
+### Protocol Version
+- **Required Version**: MCP Protocol v2024-11-05 or later
+- **JSON-RPC Version**: 2.0
+- **Backward Compatibility**: Support for protocol negotiation
+
+### Essential Message Types
+Your MCP server MUST implement these core message types:
+
+#### Initialization Messages
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {
+      "logging": {},
+      "tools": {},
+      "resources": {},
+      "prompts": {}
+    },
+    "clientInfo": {
+      "name": "cline",
+      "version": "1.0.0"
+    }
+  }
+}
+```
+
+#### Required Response Format
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {
+      "logging": {
+        "level": "info"
+      },
+      "tools": {
+        "listChanged": true
+      },
+      "resources": {
+        "subscribe": true,
+        "listChanged": true
+      },
+      "prompts": {
+        "listChanged": true
+      }
+    },
+    "serverInfo": {
+      "name": "your-mcp-server",
+      "version": "1.0.0"
+    }
+  }
+}
+```
+
+## Cline-Specific Requirements
+
+### Mandatory Capabilities
+Cline expects these specific capabilities to be declared and functional:
+
+1. **Tools Support**
+   ```json
+   "tools": {
+     "listChanged": true
+   }
+   ```
+
+2. **Resource Management**
+   ```json
+   "resources": {
+     "subscribe": true,
+     "listChanged": true
+   }
+   ```
+
+3. **Logging Support**
+   ```json
+   "logging": {
+     "level": "info"
+   }
+   ```
+
+### Required Methods Implementation
+
+#### tools/list
+```json
+{
+  "jsonrpc": "2.0",
+  "method": "tools/list",
+  "id": 2
+}
+```
+
+**Expected Response Structure:**
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "tools": [
+      {
+        "name": "tool_name",
+        "description": "Tool description",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "parameter": {
+              "type": "string",
+              "description": "Parameter description"
+            }
+          },
+          "required": ["parameter"]
+        }
+      }
+    ]
+  }
+}
+```
+
+#### tools/call
+```json
+{
+  "jsonrpc": "2.0",
+  "method": "tools/call",
+  "id": 3,
+  "params": {
+    "name": "tool_name",
+    "arguments": {
+      "parameter": "value"
+    }
+  }
+}
+```
+
+## Server Implementation
+
+### Connection Handling
+```python
+# Example server structure (Python)
+import asyncio
+import json
+from typing import Dict, Any, Optional
+
+class MCPServer:
+    def __init__(self):
+        self.capabilities = {
+            "logging": {"level": "info"},
+            "tools": {"listChanged": True},
+            "resources": {"subscribe": True, "listChanged": True},
+            "prompts": {"listChanged": True}
+        }
+        self.tools = {}
+        self.resources = {}
+    
+    async def handle_message(self, message: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        method = message.get("method")
+        
+        if method == "initialize":
+            return await self.handle_initialize(message)
+        elif method == "tools/list":
+            return await self.handle_tools_list(message)
+        elif method == "tools/call":
+            return await self.handle_tools_call(message)
+        # ... other methods
+```
+
+### Required Method Handlers
+
+#### Initialize Handler
+```python
+async def handle_initialize(self, message: Dict[str, Any]) -> Dict[str, Any]:
+    params = message.get("params", {})
+    client_capabilities = params.get("capabilities", {})
+    
+    # Validate protocol version
+    protocol_version = params.get("protocolVersion")
+    if protocol_version != "2024-11-05":
+        return self.create_error_response(
+            message["id"], 
+            -32602, 
+            "Unsupported protocol version"
+        )
+    
+    return {
+        "jsonrpc": "2.0",
+        "id": message["id"],
+        "result": {
+            "protocolVersion": "2024-11-05",
+            "capabilities": self.capabilities,
+            "serverInfo": {
+                "name": "your-server-name",
+                "version": "1.0.0"
+            }
+        }
+    }
+```
+
+## Transport Layer
+
+### Stdio Transport (Recommended for Cline)
+```python
+import sys
+import asyncio
+import json
+
+class StdioTransport:
+    def __init__(self, server):
+        self.server = server
+    
+    async def run(self):
+        while True:
+            try:
+                line = await asyncio.get_event_loop().run_in_executor(
+                    None, sys.stdin.readline
+                )
+                if not line:
+                    break
+                
+                message = json.loads(line.strip())
+                response = await self.server.handle_message(message)
+                
+                if response:
+                    print(json.dumps(response), flush=True)
+                    
+            except json.JSONDecodeError:
+                continue
+            except Exception as e:
+                error_response = {
+                    "jsonrpc": "2.0",
+                    "id": None,
+                    "error": {
+                        "code": -32700,
+                        "message": "Parse error"
+                    }
+                }
+                print(json.dumps(error_response), flush=True)
+```
+
+## Message Handling
+
+### JSON-RPC Compliance
+All messages MUST follow JSON-RPC 2.0 specification:
+
+1. **Request Format**:
+   ```json
+   {
+     "jsonrpc": "2.0",
+     "method": "method_name",
+     "params": {},
+     "id": 1
+   }
+   ```
+
+2. **Response Format**:
+   ```json
+   {
+     "jsonrpc": "2.0",
+     "result": {},
+     "id": 1
+   }
+   ```
+
+3. **Error Format**:
+   ```json
+   {
+     "jsonrpc": "2.0",
+     "error": {
+       "code": -32602,
+       "message": "Invalid params"
+     },
+     "id": 1
+   }
+   ```
+
+### Notification Handling
+For notifications (messages without ID), no response should be sent:
+```json
+{
+  "jsonrpc": "2.0",
+  "method": "notifications/initialized"
+}
+```
+
+## Tool Implementation
+
+### Tool Registration
+```python
+def register_tool(self, name: str, description: str, input_schema: Dict[str, Any]):
+    self.tools[name] = {
+        "name": name,
+        "description": description,
+        "inputSchema": input_schema
+    }
+```
+
+### Tool Execution
+```python
+async def handle_tools_call(self, message: Dict[str, Any]) -> Dict[str, Any]:
+    params = message.get("params", {})
+    tool_name = params.get("name")
+    arguments = params.get("arguments", {})
+    
+    if tool_name not in self.tools:
+        return self.create_error_response(
+            message["id"], 
+            -32602, 
+            f"Unknown tool: {tool_name}"
+        )
+    
+    try:
+        result = await self.execute_tool(tool_name, arguments)
+        return {
+            "jsonrpc": "2.0",
+            "id": message["id"],
+            "result": {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": str(result)
+                    }
+                ]
+            }
+        }
+    except Exception as e:
+        return self.create_error_response(
+            message["id"],
+            -32603,
+            f"Tool execution failed: {str(e)}"
+        )
+```
+
+## Resource Management
+
+### Resource Schema
+```json
+{
+  "uri": "resource://example/path",
+  "name": "Resource Name",
+  "description": "Resource description",
+  "mimeType": "application/json"
+}
+```
+
+### Resource Handlers
+```python
+async def handle_resources_list(self, message: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "jsonrpc": "2.0",
+        "id": message["id"],
+        "result": {
+            "resources": list(self.resources.values())
+        }
+    }
+
+async def handle_resources_read(self, message: Dict[str, Any]) -> Dict[str, Any]:
+    params = message.get("params", {})
+    uri = params.get("uri")
+    
+    if uri not in self.resources:
+        return self.create_error_response(
+            message["id"],
+            -32602,
+            f"Resource not found: {uri}"
+        )
+    
+    content = await self.read_resource(uri)
+    return {
+        "jsonrpc": "2.0",
+        "id": message["id"],
+        "result": {
+            "contents": [
+                {
+                    "uri": uri,
+                    "mimeType": "text/plain",
+                    "text": content
+                }
+            ]
+        }
+    }
+```
+
+## Error Handling
+
+### Standard Error Codes
+- `-32700`: Parse error
+- `-32600`: Invalid Request
+- `-32601`: Method not found
+- `-32602`: Invalid params
+- `-32603`: Internal error
+
+### Error Response Helper
+```python
+def create_error_response(self, request_id: Any, code: int, message: str) -> Dict[str, Any]:
+    return {
+        "jsonrpc": "2.0",
+        "id": request_id,
+        "error": {
+            "code": code,
+            "message": message
+        }
+    }
+```
+
+## Configuration
+
+### Cline Configuration
+Add your MCP server to Cline's configuration:
+
+```json
+{
+  "mcpServers": {
+    "your-server-name": {
+      "command": "python",
+      "args": ["path/to/your/server.py"],
+      "env": {}
+    }
+  }
+}
+```
+
+### Server Configuration
+```python
+# config.py
+SERVER_CONFIG = {
+    "name": "your-mcp-server",
+    "version": "1.0.0",
+    "protocol_version": "2024-11-05",
+    "capabilities": {
+        "logging": {"level": "info"},
+        "tools": {"listChanged": True},
+        "resources": {"subscribe": True, "listChanged": True},
+        "prompts": {"listChanged": True}
+    }
+}
+```
+
+## Testing and Validation
+
+### Basic Connectivity Test
+```bash
+# Test stdio communication
+echo '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1.0.0"}},"id":1}' | python your_server.py
+```
+
+### Expected Response
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {
+      "logging": {"level": "info"},
+      "tools": {"listChanged": true}
+    },
+    "serverInfo": {
+      "name": "your-mcp-server",
+      "version": "1.0.0"
+    }
+  }
+}
+```
+
+### Validation Checklist
+- [ ] Protocol version compatibility (2024-11-05)
+- [ ] JSON-RPC 2.0 compliance
+- [ ] Proper initialization response
+- [ ] Tool listing functionality
+- [ ] Tool execution capability
+- [ ] Error handling implementation
+- [ ] Stdio transport working
+- [ ] All required capabilities declared
+
+## Troubleshooting
+
+### Common Issues
+
+1. **Cline doesn't recognize the server**
+   - Check protocol version compatibility
+   - Verify initialization response format
+   - Ensure stdio transport is working
+
+2. **Tools not appearing in Cline**
+   - Verify `tools/list` implementation
+   - Check tool schema format
+   - Ensure `listChanged` capability is set to true
+
+3. **Tool execution fails**
+   - Validate input schema matching
+   - Check error response format
+   - Verify async/await patterns
+
+4. **Connection drops**
+   - Check for proper JSON formatting
+   - Ensure all messages end with newline
+   - Validate message parsing
+
+### Debug Mode
+```python
+import logging
+logging.basicConfig(level=logging.DEBUG)
+
+# Add debug logging to your handlers
+async def handle_message(self, message: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    logging.debug(f"Received message: {json.dumps(message)}")
+    response = await self.process_message(message)
+    logging.debug(f"Sending response: {json.dumps(response)}")
+    return response
+```
+
+## Conclusion
+Following these requirements ensures your MCP server will be fully compatible with Cline. The key points are:
+
+1. Strict adherence to MCP protocol version 2024-11-05
+2. Proper JSON-RPC 2.0 implementation
+3. Complete capability declarations
+4. Robust error handling
+5. Stdio transport implementation
+
+Remember to test thoroughly with Cline after implementing these requirements to ensure seamless integration.

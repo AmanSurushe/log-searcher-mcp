@@ -1,0 +1,185 @@
+# MoEngage Log Analysis Report
+# Date: 2025-08-06
+# Generated: 2025-08-07 14:06:10
+# Log File: /home/aman-s/Documents/Nodejs_Logs/log-searcher-mcp/Incoming/2025-08-06.gz
+
+=== MoEngage Incoming Log Analysis Report ===
+Total log entries processed: 418729
+
+--- WABA NUMBER wise STATISTICS ---
+WABA Numbers         | Count
+---------------------+--------
+15557194666          | 43
+15557385791          | 21
+15557627537          | 1044
+15557628715          | 300
+15557629579          | 2
+15557683020          | 1
+916352479847         | 37324
+917836000315         | 343
+917898122131         | 1607
+917990540232         | 29561
+919833361700         | 14907
+919833733311         | 18612
+919920077788         | 34692
+
+Total unique 'WABA' numbers: 13
+Total messages from all numbers: 138457
+
+--- CAMPAIGN ID wise STATISTICS ---
+Campaign ID                    | Count
+-------------------------------+--------
+67ed7c6ccee1f5e9df731b88       | 10
+67ed7c6ccee1f5e9df731b89       | 9
+67ed7c6ccee1f5e9df731b8a       | 12
+67ed7c6ccee1f5e9df731b8b       | 12
+6812006b1b2f7125111f8dd3       | 5
+6812006b1b2f7125111f8dd4       | 2
+6812006b1b2f7125111f8dd5       | 4
+6812006b1b2f7125111f8dd6       | 3
+6812006b1b2f7125111f8dd7       | 2
+6812006b1b2f7125111f8dd8       | 2
+6812006b1b2f7125111f8dd9       | 2
+6812006b1b2f7125111f8ddb       | 1
+6812006b1b2f7125111f8ddc       | 1
+6812006b1b2f7125111f8ddf       | 2
+6812006b1b2f7125111f8de1       | 8
+6812006b1b2f7125111f8de2       | 3
+6812006b1b2f7125111f8de3       | 1
+6812006b1b2f7125111f8de4       | 3
+6812006b1b2f7125111f8de5       | 4
+681b5944721b958c1069b300       | 1
+681b5944721b958c1069b301       | 1
+681b5944721b958c1069b302       | 2
+681b5944721b958c1069b303       | 1
+681b5944721b958c1069b304       | 1
+681b5944721b958c1069b306       | 1
+681b5944721b958c1069b307       | 2
+681b5944721b958c1069b309       | 1
+681b5944721b958c1069b30c       | 3
+681b5944721b958c1069b30d       | 1
+681b5944721b958c1069b30e       | 3
+681b5944721b958c1069b30f       | 2
+681b5944721b958c1069b310       | 1
+681b5944721b958c1069b312       | 1
+681fa8e88f76202edd1b7436       | 2
+681fa8e88f76202edd1b7438       | 3
+681faa4ebc90f2aee896321a       | 28
+681faa4ebc90f2aee896321c       | 53
+684272180985b072351b39a7       | 300
+68640acf456ebf1763845476       | 20045
+68640acf456ebf1763845478       | 4187
+68640acf456ebf1763845486       | 8637
+68640acf456ebf1763845488       | 1823
+68640c45a5a1b57837334ed0       | 9176
+68640c45a5a1b57837334ed2       | 1395
+68640c45a5a1b57837334ee2       | 3612
+68640c45a5a1b57837334ee4       | 724
+686e5a54d4f4dfa50dc91346       | 343
+6891cc5d8b81359fa239a601       | 146
+6891cc66f89195bf54f3c601       | 515
+6891ccb215c7814fd98b5281       | 817
+6892da840742231e80efb9db       | 2
+6892e8720742231e80efbc73       | 1
+6892f14cf577a4aad2501ac5       | 2003
+6892f192e4ce61ae15656031       | 2393
+6892f1d42dc7c83ee4c996ff       | 2802
+6892f227093f3de160d483b1       | 2726
+6892f255b7f8cdb32064ee22       | 2698
+6892f2b708035943afabcfb3       | 2710
+6892f2e62495197a07dd78bf       | 2793
+6892f31cec34a8058c7ba6ec       | 2839
+6892f3532184ab58e1c8be23       | 2634
+6892f3802495197a07dd797a       | 2199
+6892f463b13e5c823fadc59b       | 1761
+6892f521a898c4468a4b9205       | 2003
+6892f9161bc17bef322c3954       | 18612
+68930ce790304808368a6897       | 3441
+68930d72c97635d238878e56       | 4171
+68930dd289dd58ec8407be12       | 4847
+68930dfd08917fb9cc11ee34       | 5042
+68930e2a95d83f845eee60b2       | 4818
+68930e5a90304808368a6967       | 4952
+68930e861bc17bef322c4d07       | 5065
+68930eb8ea3a53c484acb336       | 4987
+689339b120825944c801de4b       | 1044
+
+Total unique campaign IDs: 74
+Total messages from all campaigns: 138456
+
+--- TEMPLATE NAME wise STATISTICS ---
+Template Name                                      | Count
+---------------------------------------------------+--------
+20250628_d1_bb_existing_p_fp_                      | 4336
+20250628_d1_bb_existing_p_h50_                     | 10571
+20250628_d1_bb_new_p_fp                            | 10460
+20250628_d1_bb_new_p_h50                           | 24232
+add_to_cart_flow_journey                           | 56
+aries_ascendant_august6                            | 4006
+aries_ascendant_august6_mp                         | 3441
+ask_wp_template                                    | 1044
+birthday_report_talk_wp                            | 2
+birthday_talk_wp_mp                                | 1
+cancer_ascendant_august6                           | 2726
+cancer_ascendant_august6_mp                        | 5042
+capricorn_ascendant_august6                        | 2199
+cart_abandoned_p1                                  | 343
+free_pizza_bff_1                                   | 18612
+gemini_ascendant_august6                           | 2802
+gemini_ascendant_august6_mp                        | 4847
+gs_wb_template_for_talk_to_astrologer_24_april_2025 | 7
+image_n1_s3w4_free_users                           | 300
+leo_ascendant_august6                              | 2698
+leo_ascendant_august6_mp                           | 4818
+libra_ascendant_august6                            | 2793
+libra_ascendant_august6_mp                         | 5065
+mp_wb_template_for_talk_to_astrologer_18_april_2025 | 1
+pisces_ascendant_august6                           | 1761
+pp_journey_2ndwa_03_18                             | 12
+pp_journey_3rdwa_03_18                             | 9
+pp_journey_4rthwa_03_18                            | 10
+pp_journey_thank_03_18                             | 12
+s1w1_1199_free_users                               | 4
+s1w1_799_free_users_j23                            | 3
+s1w2_1199_free_users                               | 3
+s1w2_799_free_usersj23                             | 1
+s1w3_1199_free_users                               | 2
+s1w3_799_free_usersj23                             | 3
+s1w4_1199_free_users                               | 2
+s1w4_799_free_usersj23                             | 2
+s1w5_1199_free_users                               | 2
+s1w5_799_free_usersj23                             | 1
+s2w1_1199_free_users                               | 1
+s2w1_799_free_usersj23                             | 1
+s2w2_1199_free_users                               | 1
+s2w2_799_free_usersj23                             | 2
+s2w4_799_free_usersj23                             | 1
+s2w5_1199_free_users                               | 2
+s3w1_1199_free_users                               | 8
+s3w1_799_free_usersj23                             | 1
+s3w2_1199_free_users                               | 3
+s3w2_799_free_usersj23                             | 1
+s3w3_1199_free_users                               | 1
+s3w3_799_free_usersj23                             | 2
+s3w4_1199_free_users                               | 3
+s3w4_799_free_usersj23                             | 1
+s3w5_1199_free_users                               | 4
+s3w5_799_free_usersj23                             | 1
+sagittarius_ascendant_august6                      | 2634
+scorpio_ascendant_august6                          | 2839
+scorpio_ascendant_august6_mp                       | 4988
+taurus_ascendant_august6                           | 2393
+taurus_ascendant_august6_mp                        | 4171
+virgo_ascendant_august6                            | 2710
+virgo_ascendant_august6_mp                         | 4952
+wa_atc_15_3_11_may                                 | 146
+wa_atc_flow_2_5_march                              | 30
+wa_dvnp_15_7_22_may                                | 817
+wa_pp_15_5_11_may                                  | 515
+
+Total unique template names: 66
+Total messages from all templates: 138457
+
+=== End of Report ===
+
+# Report generation completed at: 2025-08-07 14:06:16

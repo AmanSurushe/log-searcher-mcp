@@ -1,0 +1,146 @@
+**Project: Re-engineer Log Analysis Scripts into an MCP-Compliant Server**
+
+**Objective:** Migrate the functionality of the existing production Bash scripts (`@Callbacks/new_report.sh` and `@Incoming/report.sh`) into a modern, maintainable, and AI-accessible NestJS application. The new system will use the MCP framework to expose the log analysis capabilities as structured tools.
+
+**Guiding Principles:**
+1. The existing scripts and log files are the single source of truth. All new tools must replicate the exact data extraction and aggregation logic found in the `gawk` commands within these scripts.
+2. **DATA-FIRST APPROACH:**
+   - Focus on NUMERICAL STATISTICS, not raw logs
+   - Return aggregated counts, percentages, and metrics
+   - Raw logs should ONLY be used internally for processing
+   - If log inspection is needed, limit to 5 lines maximum
+3. Key Metrics to Calculate:
+   - Campaign IDs (first part of msg_id before first underscore, e.g., "688c7116542b75e995c8acd2")
+   - WABA Numbers
+   - Template Names
+   - Status Counts (per campaign/WABA number in callbacks)
+   - Traffic Analysis by Date
+
+---
+
+### **Phase 1: Analysis and Foundation**
+
+1.  **Deep-Dive Analysis (Mandatory First Step):**
+    *   **Script Logic:** Thoroughly analyze the `gawk` scripts inside `@Callbacks/new_report.sh` and `@Incoming/report.sh`. Document the precise regular expressions, field extractions (`msg_id`, `status`, `campaign_id`, etc.), and counting logic (e.g., uniqueness based on `msg_id`).
+    *   **Log Structure:** For both `Callbacks` and `Incoming` logs, use `head` to inspect the raw log lines. Identify the JSON structures and text patterns the `gawk` scripts are targeting.
+
+2.  **Project Setup:**
+    *   Initialize a standard NestJS project.
+    *   Install necessary dependencies: `npm install @rekog/mcp-nest zod`.
+    *   Create the directory structure: `src/mcp`, `src/services`, `src/utils`, `src/logs`.
+
+---
+
+### **Phase 2: Core Service Layer**
+
+1.  **Log Handling Service (`log-reader.service.ts`):**
+    *   Create a service responsible for locating log files in the `Callbacks/` and `Incoming/` directories by date.
+    *   Implement a memory-efficient method to decompress `.gz` files and read them line-by-line using Node.js streams (`zlib`, `readline`).
+
+2.  **Callbacks Statistics Service (`callbacks-stats.service.ts`):**
+    *   **Goal:** Replicate the logic of `@Callbacks/new_report.sh`.
+    *   Create a service that accepts a stream of log data.
+    *   Implement the data extraction and aggregation logic from the `gawk` script to calculate:
+        *   Mobile Number Statistics (unique by `msg_id`).
+        *   Campaign ID Statistics (unique by `msg_id`).
+    *   The service should return a clean, structured JSON object.
+
+3.  **Incoming Statistics Service (`incoming-stats.service.ts`):**
+    *   **Goal:** Replicate the logic of `@Incoming/report.sh`.
+    *   Create a service that accepts a stream of log data.
+    *   Implement the data extraction and aggregation logic from the `gawk` script to calculate:
+        *   WABA Number Statistics.
+        *   Campaign ID Statistics.
+        *   Template Name Statistics.
+    *   The service should return a clean, structured JSON object.
+
+---
+
+### **Phase 3: AI-Accessible Tools (MCP Endpoints)**
+
+**Primary goal is to create focused tools for specific analytics needs.**
+
+1.  **Campaign Analysis Tools:**
+    * **`campaign-metrics.tool.ts`:** Calculate per-campaign statistics:
+        - Success/failure rates
+        - Delivery percentages
+        - Message volume over time
+        - Status distribution
+    * **`campaign-list.tool.ts`:** List all campaigns with their basic metrics for a date range
+    * **`campaign-compare.tool.ts`:** Compare metrics between multiple campaigns
+
+2.  **Message Analysis Tools:**
+    * **`msg-lookup.tool.ts`:** Find a message by ID with full transaction trace (limited to 5 lines)
+    * **`msg-status.tool.ts`:** Get current status and history for a message
+    * **`msg-pattern.tool.ts`:** Analyze message patterns and anomalies
+
+3.  **WABA Analysis Tools:**
+    * **`waba-metrics.tool.ts`:** Calculate per-WABA statistics:
+        - Throughput rates
+        - Success percentages
+        - Template usage counts
+        - Campaign distribution
+    * **`waba-capacity.tool.ts`:** Analyze WABA capacity and usage patterns
+    * **`waba-templates.tool.ts`:** Track template performance by WABA
+
+4.  **Core Analytics Tools:**
+    * **`traffic-metrics.tool.ts`:** Analyze traffic patterns:
+        - Hourly distribution
+        - Peak times
+        - Volume trends
+    * **`template-metrics.tool.ts`:** Calculate template performance:
+        - Usage frequency
+        - Success rates
+        - Campaign correlation
+    * **`health-check.tool.ts`:** Monitor system health:
+        - Log freshness
+        - Processing status
+        - Error rates
+
+5.  **Aggregation Tools:**
+    * **`daily-summary.tool.ts`:** Generate daily statistics:
+        - Total message volume
+        - Success/failure distribution
+        - Campaign performance
+        - Template usage
+    * **`trend-analysis.tool.ts`:** Calculate trend metrics:
+        - Week-over-week changes
+        - Success rate trends
+        - Volume patterns
+    * **`custom-report.tool.ts`:** Generate custom reports with:
+        - User-defined metrics
+        - Specific time ranges
+        - Campaign/WABA filters
+
+Note: All tools focus on numerical metrics and statistical analysis. Raw logs are only processed internally, never returned directly.
+
+---
+
+### **Phase 4: Integration and Verification**
+
+1.  **Module Integration:**
+    *   Create an `McpModule` (`mcp.module.ts`) to register all services and tools.
+    *   Import the `McpModule` into the main `AppModule`.
+
+2.  **Bootstrap Application:**
+    *   Configure `src/main.ts` to run the NestJS application with the appropriate MCP adapter.
+
+3.  **Verification (Critical):**
+    *   For a given date, run the original shell scripts and the new MCP tools.
+    *   **Assert that the numerical statistics generated by both systems are identical.** This is the primary measure of success.
+
+
+Additional Setup:
+To proceed with the install, the command you've provided should be run to set up the required dependencies:
+
+npm install @rekog/mcp-nest @modelcontextprotocol/sdk zod@^3
+
+These dependencies are crucial for the MCP-Nest integration and schema validation (zod).
+
+Next Steps:
+Complete the analysis of the Bash scripts and the log files to understand the exact patterns and fields.
+
+Start with the service layer: Focus on replicating the logic from the Bash scripts inside the callbacks-stats.service.ts and incoming-stats.service.ts.
+
+Work on tools and endpoints: Develop the tools in Phase 3 to expose structured data for analysis.
+
